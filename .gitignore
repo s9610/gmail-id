@@ -1,0 +1,36 @@
+# 依存パッケージとブラウザ
+node_modules/
+.cache/
+
+# 検証結果と一時プロファイル
+test-results/
+playwright-report/
+blob-report/
+test-output/
+chrome-profile*/
+chromium-profile*/
+playwright_chromiumdev_profile*/
+
+# 秘密情報と配布用ファイル
+.env
+.env.*
+*.zip
+*.crx
+*.pem
+
+# OSとエディタの一時ファイル
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/
+*.log
+
+# ローカルだけに置く作業文書
+/AGENTS.md
+/CLAUDE.md
+/SPEC.md
+/PLAN.md
+/TODO.md
+
+# dist/ は追跡を続ける

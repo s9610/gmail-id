@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>Gmail風DOMでの取り出し確認（架空データ）</title>
+<style>
+  body { font: 14px sans-serif; margin: 16px; }
+  .hidden-view { display: none; }
+  pre { background: #f4f4f4; padding: 8px; white-space: pre-wrap; }
+  .pass { color: #1e8e3e; } .fail { color: #d93025; }
+</style>
+</head>
+<body>
+<!--
+  公開情報（gmail.js・InboxSDK等）で確認できた属性名を、架空の値で再現したもの。
+  実際のGmailの画面とは異なる可能性がある。IDはすべて架空。
+-->
+
+<!-- Gmailが裏に残す受信トレイの一覧（非表示）。ここを拾ってはいけない。 -->
+<div class="hidden-view" role="main">
+  <table><tr data-legacy-thread-id="aaaabbbbccccdddd">
+    <td><span data-thread-id="#thread-f:12297848147757817309|msg-f:12297848147757817309" data-legacy-message-id="aaaabbbbccccdddd">一覧の行</span></td>
+  </tr></table>
+  <h2 class="hP" data-legacy-thread-id="aaaabbbbccccdddd">別スレッドの件名</h2>
+</div>
+
+<div role="main" id="thread">
+  <!-- 同じ祖先の下に、表示中の見出しより先に置かれた非表示の別スレッドの見出し。拾ってはいけない。 -->
+  <h2 class="hP hidden-view" data-legacy-thread-id="aaaabbbbccccdddd">別スレッドの件名（非表示）</h2>
+  <div class="ha"><h2 class="hP" data-thread-perm-id="undefined" data-legacy-thread-id="1111222233334444">【架空】打ち合わせの件 <img alt="📅" src="data:,">日程</h2></div>
+  <div role="list">
+    <!-- 折りたたまれたメール（ID属性なし） -->
+    <div role="listitem" class="kv" id="collapsed">
+      <div class="adf ads"><span class="g2" email="cc@example.com">CC宛</span> 折りたたまれたメールの抜粋</div>
+    </div>
+    <!-- 展開されたメール -->
+    <div role="listitem" class="h7">
+      <div class="adn ads" data-message-id="#msg-f:1311768467463790320" data-legacy-message-id="123456789abcdef0">
+        <div class="gs">
+          <table><tr>
+            <td class="gF"><h3 class="iw"><span class="gD" email="taro@example.com" name="山田 太郎" id="sender1">山田 太郎</span></h3></td>
+            <td class="gH"><div class="gK"><span class="g3" title="2026年10月30日(金) 18:00" id="date1">18:00</span></div></td>
+          </tr></table>
+          <div class="hb"><span class="g2" email="me@example.com" name="自分">自分</span></div>
+          <div class="ii gt"><div class="a3s" id="body1"><p>本文の段落。<a href="https://example.com" id="link1">リンク</a></p></div></div>
+        </div>
+      </div>
+    </div>
+    <!-- legacy IDが食い違うメール（下書きのIDが残る事例の再現） -->
+    <div role="listitem" class="h7">
+      <div class="adn ads" data-message-id="#msg-f:1147797409030816545" data-legacy-message-id="aaaabbbbccccdddd">
+        <div class="gs">
+          <table><tr>
+            <td class="gF"><span class="gD" email="hanako@example.com" name="佐藤 花子">佐藤 花子</span></td>
+            <td class="gH"><div class="gK"><span class="g3" title="2026年10月30日(金) 19:00">19:00</span></div></td>
+          </tr></table>
+          <div class="ii gt"><div class="a3s" id="body2">2通目の本文</div></div>
+        </div>
+      </div>
+    </div>
+    <!-- 受信メールで data-message-id がなく legacy だけ -->
+    <div role="listitem" class="h7">
+      <div class="adn ads" data-legacy-message-id="123456789abcdef0">
+        <div class="gs">
+          <table><tr>
+            <td class="gF"><span class="gD" email="jiro@example.com" name="鈴木 次郎">鈴木 次郎</span></td>
+            <td class="gH"><div class="gK"><span class="g3" title="2026年10月30日(金) 19:30">19:30</span></div></td>
+          </tr></table>
+          <div class="ii gt"><div class="a3s" id="body-legacy-only">本文</div></div>
+        </div>
+      </div>
+    </div>
+    <!-- 受信メールでIDが取れない（data-message-id が文字列 undefined、legacy なし） -->
+    <div role="listitem" class="h7">
+      <div class="adn ads" data-message-id="undefined">
+        <div class="gs">
+          <table><tr>
+            <td class="gF"><span class="gD" email="jiro@example.com" name="鈴木 次郎">鈴木 次郎</span></td>
+            <td class="gH"><div class="gK"><span class="g3" title="2026年10月30日(金) 19:40">19:40</span></div></td>
+          </tr></table>
+          <div class="ii gt"><div class="a3s" id="body-no-id">本文</div></div>
+        </div>
+      </div>
+    </div>
+    <!-- 自分が送ったメール（msg-a形式、legacyあり） -->
+    <div role="listitem" class="h7">
+      <div class="adn ads" data-message-id="#msg-a:r-1234567890" data-legacy-message-id="0fedcba987654321">
+        <div class="gs">
+          <table><tr>
+            <td class="gF"><span class="gD" email="me@example.com" name="自分">自分</span></td>
+            <td class="gH"><div class="gK"><span class="g3" title="2026年10月30日(金) 20:00">20:00</span></div></td>
+          </tr></table>
+          <div class="ii gt"><div class="a3s" id="body3">3通目の本文</div></div>
+        </div>
+      </div>
+    </div>
+    <!-- 自分が送ったメール（msg-a形式、legacyなし） -->
+    <div role="listitem" class="h7">
+      <div class="adn ads" data-message-id="#msg-a:r-999">
+        <div class="gs">
+          <table><tr>
+            <td class="gF"><span class="gD" email="me@example.com" name="自分">自分</span></td>
+            <td class="gH"><div class="gK"><span class="g3" title="2026年10月30日(金) 21:00">21:00</span></div></td>
+          </tr></table>
+          <div class="ii gt"><div class="a3s" id="body4">4通目の本文</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 曖昧な構造：枠の中にIDつき要素が2つ、表示中の見出しが2つ。どちらも取得しないこと。 -->
+<div role="main" id="ambiguous">
+  <h2 class="hP" data-legacy-thread-id="1111222233334444">見出しA</h2>
+  <h2 class="hP" data-legacy-thread-id="aaaabbbbccccdddd">見出しB</h2>
+  <div role="list">
+    <div role="listitem" class="h7" id="two-ids-wrapper">
+      <div class="adn ads" data-message-id="#msg-f:1311768467463790320"></div>
+      <div class="adn ads" data-message-id="#msg-f:1147797409030816545"></div>
+    </div>
+    <div role="listitem" class="h7">
+      <div class="adn ads" data-message-id="#msg-f:1311768467463790320">
+        <span class="gD" email="taro@example.com" name="山田 太郎">山田 太郎</span>
+        <span class="g3" title="2026年10月30日(金) 18:00">18:00</span>
+        <div class="a3s" id="body-ambiguous">本文</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h3>結果</h3>
+<pre id="out"></pre>
+
+<script src="../../extension/lib/gmail-ids.js"></script>
+<script src="../../extension/lib/gmail-dom.js"></script>
+<script>
+  const cases = [
+    {
+      name: '展開したメールの本文のリンク上',
+      target: () => document.getElementById('link1'),
+      expect: {
+        ok: true, conflict: false,
+        data: {
+          messageId: '123456789abcdef0', messageIdVerified: true, sentByMe: false,
+          threadId: '1111222233334444', subject: '【架空】打ち合わせの件 📅日程',
+          sender: { name: '山田 太郎', email: 'taro@example.com' }, date: '2026年10月30日(金) 18:00',
+        },
+      },
+    },
+    {
+      name: '展開したメールの本文の文字（テキストノード）',
+      target: () => document.getElementById('body1').firstChild.firstChild,
+      expect: { ok: true, messageId: '123456789abcdef0' },
+    },
+    {
+      name: '送信者名の上',
+      target: () => document.getElementById('sender1'),
+      expect: { ok: true, messageId: '123456789abcdef0' },
+    },
+    {
+      name: 'legacy IDが食い違うメール',
+      target: () => document.getElementById('body2'),
+      expect: { ok: true, conflict: true, messageId: 'fedcba987654321', messageIdVerified: true, sender: 'hanako@example.com' },
+    },
+    {
+      name: '自分が送ったメール（msg-a、legacyあり）は照合前のIDとして取得',
+      target: () => document.getElementById('body3'),
+      expect: {
+        ok: true, messageId: 'fedcba987654321', messageIdVerified: false, sentByMe: true,
+        threadId: '1111222233334444', sender: 'me@example.com',
+      },
+    },
+    {
+      name: '自分が送ったメール（msg-a、legacyなし）はメールIDなしで取得',
+      target: () => document.getElementById('body4'),
+      expect: {
+        ok: true, messageId: null, messageIdVerified: false, sentByMe: true,
+        threadId: '1111222233334444', sender: 'me@example.com',
+      },
+    },
+    {
+      name: '受信メールで legacy だけのIDは照合前として取得（種別なし）',
+      target: () => document.getElementById('body-legacy-only'),
+      expect: { ok: true, messageId: '123456789abcdef0', messageIdVerified: false, sentByMe: false },
+    },
+    {
+      name: '受信メールでIDが取れないときは中止',
+      target: () => document.getElementById('body-no-id'),
+      expect: { ok: false, reason: 'missing-fields', missing: ['messageId'] },
+    },
+    {
+      name: '非表示の別スレッドの見出しを拾わない',
+      target: () => document.getElementById('body2'),
+      expect: { ok: true, threadId: '1111222233334444', subject: '【架空】打ち合わせの件 📅日程' },
+    },
+    {
+      name: '折りたたまれたメール',
+      target: () => document.getElementById('collapsed'),
+      expect: { ok: false, reason: 'no-message' },
+    },
+    {
+      name: '枠の中にIDつき要素が2つある場合は取得しない',
+      target: () => document.getElementById('two-ids-wrapper'),
+      expect: { ok: false, reason: 'no-message' },
+    },
+    {
+      name: '表示中の見出しが2つある場合はスレッドを決めない',
+      target: () => document.getElementById('body-ambiguous'),
+      expect: { ok: false, reason: 'missing-fields', missing: ['threadId', 'subject'] },
+    },
+    {
+      name: '件名の上（メールの外）',
+      target: () => document.querySelector('#thread h2'),
+      expect: { ok: false, reason: 'no-message' },
+    },
+  ];
+
+  function check(result, expect) {
+    if (result.ok !== expect.ok) return false;
+    if (expect.data) return JSON.stringify(result.data) === JSON.stringify(expect.data) && result.conflict === expect.conflict;
+    if (expect.conflict !== undefined && result.conflict !== expect.conflict) return false;
+    if (expect.messageId !== undefined && result.data.messageId !== expect.messageId) return false;
+    if (expect.messageIdVerified !== undefined && result.data.messageIdVerified !== expect.messageIdVerified) return false;
+    if (expect.sentByMe !== undefined && result.data.sentByMe !== expect.sentByMe) return false;
+    if (expect.sender && result.data.sender.email !== expect.sender) return false;
+    if (expect.threadId && result.data.threadId !== expect.threadId) return false;
+    if (expect.subject && result.data.subject !== expect.subject) return false;
+    if (expect.reason && result.reason !== expect.reason) return false;
+    if (expect.missing && JSON.stringify(result.missing) !== JSON.stringify(expect.missing)) return false;
+    return true;
+  }
+
+  const out = document.getElementById('out');
+  const summary = cases.map((c) => {
+    const result = GmailDom.extractMessageInfo(c.target());
+    const pass = check(result, c.expect);
+    const line = document.createElement('div');
+    line.className = pass ? 'pass' : 'fail';
+    line.textContent = `${pass ? 'PASS' : 'FAIL'} ${c.name}: ${JSON.stringify(result)}`;
+    out.appendChild(line);
+    return pass;
+  });
+  document.title = `${summary.filter(Boolean).length}/${summary.length} PASS`;
+  window.__results = { pass: summary.filter(Boolean).length, total: summary.length };
+</script>
+</body>
+</html>
